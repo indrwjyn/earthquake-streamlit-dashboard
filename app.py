@@ -1,18 +1,21 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, URL
 
 st.set_page_config(page_title="Earthquake Monitoring Dashboard", layout="wide")
 
 @st.cache_resource
 def get_engine():
-    host = st.secrets["SUPABASE_HOST"]
-    port = st.secrets["SUPABASE_PORT"]
-    db = st.secrets["SUPABASE_DB"]
-    user = st.secrets["SUPABASE_USER"]
-    password = st.secrets["SUPABASE_PASSWORD"]
-    return create_engine(f"postgresql+psycopg2://{user}:{password}@{host}:{port}/{db}")
+    url = URL.create(
+        drivername="postgresql+psycopg2",
+        username=st.secrets["SUPABASE_USER"],
+        password=st.secrets["SUPABASE_PASSWORD"],
+        host=st.secrets["SUPABASE_HOST"],
+        port=int(st.secrets["SUPABASE_PORT"]),
+        database=st.secrets["SUPABASE_DB"],
+    )
+    return create_engine(url)
 
 @st.cache_data(ttl=60)
 def load_data():
